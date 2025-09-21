@@ -1,0 +1,320 @@
+﻿@page "/Studentpage"
+@inject HttpClient http
+@using StudentClientSide.models
+<h3>Student List</h3>
+<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Delete" Color="Color.Error">Delete</MudButton>
+<MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Send" Color="Color.Primary">Send</MudButton>
+<MudButton Variant="Variant.Filled" StartIcon="@Icons.Custom.Uncategorized.Radioactive" Color="Color.Warning">Warning</MudButton>
+<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Mic" IconColor="Color.Error">Talk</MudButton>
+<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" Color="Color.Info" Size="Size.Small">Save</MudButton>
+<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" IconColor="Color.Secondary" Size="Size.Large">Save</MudButton>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    @*  <div> class= "">@message </div> *@
+}
+<div class="card-mb-4">
+    <div class="card-header">
+        <h5>@(isEditing ? "student":"Add New Student" )</h5>
+    </div>
+    <div class="class-body">
+        <div class="col-md-2">
+            <input @bind="newStudent.fname"class=" form-control" placeholder="First Name"/>
+        </div>
+        <div class="col-md-2">
+            <input @bind="newStudent.mname" class=" form-control" placeholder="Middle name" />
+        </div>
+        <div class="col-md-2">
+            <input @bind="newStudent.lname" class=" form-control" placeholder="Last NAME" />
+        </div>
+
+        <div class="col-md-2">
+            <input @bind="newStudent.age"type="number" class=" form-control" placeholder="AGE" />
+        </div>
+
+        <div class="col-md-2">
+            <select @bind="newStudent.gender"class="form-control">
+                <option value="">Select gender</option>
+                <option value="male">male</option>
+                <option value="Female">Female</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input @bind="newStudent.address" class=" form-control" placeholder="ADDRESS" />
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-12">
+                @if (isEditing)
+                {
+                    <button class="btn btn-warning me-2"@onclick="Updatestudent">update</button>
+                    <button class="btn btn-secondary">cancel</button>
+                }
+                else
+                {
+                    <button class="btn btn-sucess"@onclick="Addstudent">Add Student</button>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="card">
+    <div>
+        <button @onclick="LoadStudent">Load Student</button>
+    </div>
+    <div class=" card-body">
+        @if(students== null)
+        {
+            <p>Loading......</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>FULLNAME</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Address</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var student in students)
+                        {
+                            <tr>
+                                <td>@student.studentid</td>
+                                <td>@student.fname @student.mname @student.lname</td>
+                                <td>@student.gender</td>
+                                <td>@student.age</td>
+                                <td>@student.address</td>
+                                <td>
+                                    <button @onclick="()=>editstudent(student)">edit</button>
+                                    <button>delete</button>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+
+        }
+
+    </div>
+</div>
+
+<br  />
+
+<MudCard class="mb-4">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h5">@(isEditing? "edit student": "Add New Student")</MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudGrid>
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value = "newStudent.fname"
+                Label="First Name"
+                Variant="Variant.Outlined"
+                Margin="Margin.Dense"></MudTextField>
+            </MudItem>
+
+
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="newStudent.mname"
+                              Label="Middle Name"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"></MudTextField>
+            </MudItem>
+
+
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="newStudent.lname"
+                              Label="Last Name"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"></MudTextField>
+            </MudItem>
+
+
+            <MudItem xs="12" md="2">
+                <MudNumericField @bind-Value="newStudent.age"
+                                 Min="0"
+                                 Label="Age"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"></MudNumericField>
+            </MudItem>
+
+
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="newStudent.gender"
+                              Label="Gender"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"></MudTextField>
+            </MudItem>
+
+
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="newStudent.address"
+                              Label="Address"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"></MudTextField>
+            </MudItem>
+        </MudGrid>
+    </MudCardContent>
+</MudCard>
+
+<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText typo="Typo.h5">Student</MudText>
+        </CardHeaderContent>
+        <CardHeaderActions>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="Icons.Materials.Filled.Refresh"OnClick="LoadStudent">Refresh</MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        @if (students == null)
+        {
+            <MudProgressCircular Indeterminate = "true">
+                <MudText Class="ml-3"> loadingggg......</MudText>
+            </MudProgressCircular>
+        }
+        else
+        {
+            <MudTable Items="students" Hover="true" Striped ="true" FixedHeader = "true" Height="400px">
+                <HeaderContent>
+                    <MudTh>ID</MudTh>
+                    <MudTh>FULL NAME</MudTh>
+                    <MudTh>AGE</MudTh>
+                    <MudTh>GENDER</MudTh>
+                    <MudTh>ADDRESS</MudTh>
+                    <MudTh>ACTION</MudTh>
+                    
+                </HeaderContent>
+                <RowTemplate>
+
+                    <MudTd DataLabel="ID">@context.studentid</MudTd>
+                    <MudTd DataLabel="FULLNAME">@context.fname @context.mname @context.lname</MudTd>
+                    <MudTd DataLabel="AGE">@context.age</MudTd>
+                    <MudTd DataLabel="GENDER">@context.gender</MudTd>
+                    <MudTd DataLabel="ADDRESS">@context.address</MudTd>
+                    <MudTd DataLabel="ACTION">
+                        <MudStack Row Spacing="1">
+                            <MudButton Variant="Variant.Filled"
+                            Color="Color.Warning"
+                            Size="Size.Small"
+                           
+                            OnClick="()=>editstudent(context)">Edit</MudButton>
+                        </MudStack>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudCardContent>
+</MudCard>
+
+
+@code {
+    private List<StudentClass> students;
+    private string message = "";
+    private bool isloading = false;
+    private StudentClass newStudent = new StudentClass();
+    private string error;
+    private bool isEditing = false;
+    private int editingId = 0;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStudent();
+    }
+
+
+
+    private async Task LoadStudent()
+    {
+        try
+        {
+            isloading = true;
+            error = null;
+            students = await http.GetFromJsonAsync<List<StudentClass>>("api/student/getallstudent");
+        }
+        catch(Exception ex)
+        {
+            throw;
+        }
+    }
+
+    private async Task Addstudent()
+    {
+        try
+        {
+            var response = await http.PostAsJsonAsync("api/student/addstudent",newStudent);
+            if (response.IsSuccessStatusCode)
+            {
+                message = "student added successully!";
+                newStudent = new StudentClass();
+                await LoadStudent();
+
+            }
+            else
+            {
+                message = $"Error adding Student: {response.StatusCode}";
+            }
+        }
+        catch (Exception ex)
+        {
+
+            throw;
+        }
+    }
+    private void editstudent(StudentClass student)
+    {
+        newStudent = new StudentClass
+            {
+                studentid = student.studentid,
+                fname = student.fname,
+                mname = student.mname,
+                lname = student.lname,
+                age = student.age,
+                gender = student.gender,
+                address = student.address,
+            };
+        isEditing = true;
+        editingId = student.studentid;
+        message = "Editing student......";
+    }
+
+
+    private async Task Updatestudent()
+    {
+        try
+        {
+            var response = await http.PutAsJsonAsync($"api/student/{editingId}", newStudent);
+            if(response.IsSuccessStatusCode)
+            {
+                message = "student updated sucessfully";
+                canceledit();
+                await LoadStudent();
+            }
+
+        }
+        catch (Exception ex)
+        {
+
+            // throw;
+        }
+    }
+    private  void canceledit()
+    {
+        isEditing = false;
+        editingId= 0;
+        newStudent = new StudentClass();
+        message = "Edit Cancel";
+    }
+}

@@ -1,0 +1,36 @@
+﻿body {
+}
+h1 {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+    font-size: 10px;
+}
+
+img{
+    
+   overflow-x:hidden !important;
+   max-width:100% !important;
+}
+
+/*@media screen and (min-with: 500px){
+    img {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+    }
+    h1 {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+        font-size: 20px;
+    }
+}
+@media screen and (min-with: 800px) {
+    img {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+    }
+    h1 {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+        font-size: 40px;
+    }
+}*/
